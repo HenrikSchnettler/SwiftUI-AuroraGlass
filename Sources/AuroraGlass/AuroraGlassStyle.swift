@@ -43,7 +43,8 @@ public struct AuroraGlassStyle: Sendable, Hashable {
     /// ``AuroraPalette/lower`` curtains keep clear of this span, so a long
     /// label stays readable to its first and last letter. Default: 0.5.
     public var labelSpan: Double
-    /// How far a button gives way while pressed or held. Default: 0.97.
+    /// How far a button gives way while pressed or held (0.5 … 1.1).
+    /// Default: 0.97.
     public var pressedScale: CGFloat
     /// Whether ``AuroraHoldButton`` plays its rising haptics and the
     /// success tap. Default: `true`.
@@ -93,6 +94,7 @@ public struct AuroraGlassStyle: Sendable, Hashable {
     var resolvedPressGatherDuration: Double { Self.positive(pressGatherDuration, fallback: 0.5) }
     var resolvedLoopDuration: Double { Self.positive(loopDuration, fallback: 14, minimum: 1) }
     var resolvedIntensity: Double { intensity.isFinite ? min(max(intensity, 0), 2) : 1 }
+    var resolvedPressedScale: CGFloat { pressedScale.isFinite ? min(max(pressedScale, 0.5), 1.1) : 0.97 }
     var resolvedLabelSpan: Double { labelSpan.isFinite ? min(max(labelSpan, 0), 1) : 0.5 }
 
     static func positive(_ value: Double, fallback: Double, minimum: Double = 0.05) -> Double {

@@ -14,7 +14,7 @@ import SwiftUI
 /// - ``upper``: the highest, broadest curtain.
 /// - ``lower``: the deepest curtain, hanging low in the shape.
 /// - ``glow``: the bright curtain between the two. Its light gathers in the
-///   middle while the button is held, and it tints the light-mode glass.
+///   middle while the button is held.
 ///
 /// In light mode the aurora lies on a pane of light glass with dark ink.
 /// ``upper`` and ``lower`` then carry the colour at the ends of the shape and
@@ -35,7 +35,8 @@ public struct AuroraPalette: Sendable, Hashable {
     /// The deepest curtain. It also colours the halo while held.
     public var lower: Color
     /// The bright curtain whose light gathers while held; also the glow in
-    /// the middle and the tint of the light-mode glass.
+    /// the middle. (The light-mode glass is tinted with ``light``'s ground,
+    /// which defaults to this colour.)
     public var glow: Color
     /// Ground and ink in light mode.
     public var light: AuroraAppearanceColors

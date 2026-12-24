@@ -10,10 +10,11 @@
 //  Cost: one clock for everything (a `TimelineView` capped at 30 fps). The
 //  hold progress is computed from that clock rather than animated by
 //  SwiftUI, so the cap also holds while the progress changes. The clock
-//  stops off screen, while the app is not active, at rest with Reduce
-//  Motion and once the action is complete. Two blurs: one over the curtains
-//  inside the canvas (the size of the shape) and the halo, which exists only
-//  while there is progress.
+//  stops when the view disappears or is scrolled out of its scroll view,
+//  while the app is not active, at rest with Reduce Motion and once the
+//  action is complete. Per frame, one blur runs over the curtains inside
+//  the canvas (the size of the shape); the halo's blur exists only while
+//  there is progress, and the light-mode lift is drawn outside the clock.
 //
 
 import SwiftUI
@@ -55,7 +56,8 @@ extension View {
     ///     that, the light springs back to rest.
     ///   - progress: drives the gathering directly instead (0 … 1), for
     ///     example from a download or your own gesture. When set,
-    ///     `isHolding` is ignored.
+    ///     `isHolding` is ignored and changes show without a spring
+    ///     (animate the value yourself if you want one).
     ///   - isComplete: set once the action ran. The gathered light then
     ///     stays as a still picture and the clock stops. Setting it back to
     ///     false springs the light back to rest.
@@ -95,9 +97,12 @@ struct AuroraGlassModifier: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
 
     @State private var isOnScreen = false
-    /// Read from `UIApplication` rather than `scenePhase`, which is not set
-    /// in every window (for example an overlay `UIWindow`) and does not
-    /// report `.inactive` for Control Center or the app switcher everywhere.
+    /// False while the view is scrolled out of its scroll view; stays true
+    /// outside scroll views.
+    @State private var isScrollVisible = true
+    /// From the app's activation notifications rather than `scenePhase`,
+    /// which is not set in every window (for example an overlay `UIWindow`).
+    /// No `UIApplication.shared`, so the package also works in extensions.
     @State private var isAppActive = true
     @State private var hold = AuroraHold()
 
@@ -123,7 +128,7 @@ struct AuroraGlassModifier: ViewModifier {
     /// The clock runs only while something on screen changes: the flow at
     /// rest (not with Reduce Motion), or a hold rising or springing back.
     private var isPaused: Bool {
-        guard isOnScreen, isAppActive, !isComplete else { return true }
+        guard isOnScreen, isScrollVisible, isAppActive, !isComplete else { return true }
         return reduceMotion && !hold.isMoving
     }
 
@@ -216,11 +221,11 @@ struct AuroraGlassModifier: ViewModifier {
             }
         }
         .contentShape(shape)
-        .onAppear {
-            isOnScreen = true
-            isAppActive = UIApplication.shared.applicationState == .active
-        }
+        .onAppear { isOnScreen = true }
         .onDisappear { isOnScreen = false }
+        .onScrollVisibilityChange(threshold: 0.01) { isVisible in
+            isScrollVisible = isVisible
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
             isAppActive = false
         }
@@ -228,7 +233,9 @@ struct AuroraGlassModifier: ViewModifier {
             isAppActive = true
         }
         .onChange(of: isHolding, initial: false) { _, holding in
-            guard !isComplete else { return }
+            // With a progress override the hold is not shown; keep the
+            // clock out of it.
+            guard !isComplete, progressOverride == nil else { return }
             if holding {
                 hold.press(at: .now, duration: duration)
             } else {
@@ -236,7 +243,7 @@ struct AuroraGlassModifier: ViewModifier {
             }
         }
         .onChange(of: isComplete, initial: false) { _, complete in
-            guard !complete else { return }
+            guard !complete, progressOverride == nil else { return }
             // A completion was reset: spring back from the full picture,
             // unless a new hold is already under way.
             if isHolding {

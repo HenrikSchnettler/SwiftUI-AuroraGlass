@@ -16,6 +16,7 @@ public struct AuroraButtonLabel: View {
     let systemImage: String?
 
     @Environment(\.auroraGlassStyle) private var style
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Creates a label from a localized title key.
     public init(_ titleKey: LocalizedStringKey, systemImage: String? = nil) {
@@ -41,10 +42,13 @@ public struct AuroraButtonLabel: View {
         HStack(spacing: label.spacing) {
             if label.symbolPlacement == .leading { symbol(label) }
 
+            // One line, slightly scaled for long titles; at accessibility
+            // text sizes the title wraps instead and the button grows.
             title
                 .font(label.font)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.85)
+                .multilineTextAlignment(.center)
 
             if label.symbolPlacement == .trailing { symbol(label) }
         }

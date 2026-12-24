@@ -21,7 +21,7 @@ struct ContentView: View {
     @State private var taps = 0
     @State private var confirms = 0
     @State private var cancels = 0
-    @State private var lastHoldEvent = "Not held yet"
+    @State private var lastHoldEvent = "none"
 
     @State private var cardProgress = 0.0
     @State private var cardComplete = false
@@ -87,7 +87,7 @@ struct ContentView: View {
     private var holdSection: some View {
         DemoSection(
             title: "Hold",
-            detail: "\(lastHoldEvent) · Confirmed \(confirms) · Cancelled \(cancels)"
+            detail: "Last: \(lastHoldEvent) · Confirmed \(confirms) · Cancelled \(cancels)"
         ) {
             AuroraHoldButton("Hold to confirm", systemImage: "checkmark") {
                 confirms += 1

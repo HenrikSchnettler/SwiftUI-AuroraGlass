@@ -32,8 +32,10 @@ public struct AuroraHoldButton<Label: View>: View {
 
     @Environment(\.auroraGlassStyle) private var style
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
     @State private var isHolding = false
+    @State private var pressStart: Date?
     @State private var isDone = false
     @State private var hapticsTask: Task<Void, Never>?
 
@@ -73,17 +75,30 @@ public struct AuroraHoldButton<Label: View>: View {
         label
             .modifier(AuroraLabelFrame(label: style.label))
             .auroraGlass(isHolding: isHolding, isComplete: isDone, holdDuration: holdDuration)
-            .scaleEffect(isHolding ? style.pressedScale : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isHolding)
+            .scaleEffect(isHolding ? style.resolvedPressedScale : 1)
+            .animation(
+                systemReduceMotion || style.forcesReducedMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7),
+                value: isHolding
+            )
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeInOut(duration: 0.25), value: isEnabled)
             .onLongPressGesture(minimumDuration: holdDuration, maximumDistance: 60) {
+                // Only a press that this button saw begin may complete it,
+                // so a press that started during the completed state (and
+                // never gathered the light) cannot run the action again.
+                guard isHolding else { return }
                 finish()
             } onPressingChanged: { isPressing in
                 if isPressing {
                     begin()
                 } else {
-                    cancel()
+                    // SwiftUI reports the end of a successful press too, and
+                    // the order against `perform` is not documented. Decide
+                    // one turn later, when `finish()` has had its chance.
+                    Task { @MainActor in
+                        await Task.yield()
+                        cancel()
+                    }
                 }
             }
             .accessibilityElement(children: .combine)
@@ -93,9 +108,9 @@ public struct AuroraHoldButton<Label: View>: View {
                 if !enabled { cancel() }
             }
             .onDisappear {
+                cancel()
                 hapticsTask?.cancel()
                 hapticsTask = nil
-                isHolding = false
             }
             .task(id: isDone) {
                 guard isDone, resetsAfterCompletion else { return }
@@ -107,6 +122,7 @@ public struct AuroraHoldButton<Label: View>: View {
     private func begin() {
         guard !isDone, isEnabled else { return }
         isHolding = true
+        pressStart = .now
         hapticsTask?.cancel()
         hapticsTask = nil
         if style.hapticsEnabled {
@@ -115,18 +131,33 @@ public struct AuroraHoldButton<Label: View>: View {
         }
     }
 
+    /// Ends a hold that did not complete. A touch shorter than
+    /// `minimumCancelReport` (for example the start of a scroll) springs
+    /// back too but is not reported as a cancel.
     private func cancel() {
         guard !isDone, isHolding else { return }
+        let held = pressStart.map { Date.now.timeIntervalSince($0) } ?? 0
         isHolding = false
+        pressStart = nil
         hapticsTask?.cancel()
         hapticsTask = nil
-        onCancel?()
+        if held >= Self.minimumCancelReport {
+            onCancel?()
+        }
     }
+
+    /// Seconds a touch must last before letting go counts as a cancel.
+    private static var minimumCancelReport: Double { 0.15 }
+
+    /// Seconds before the rising haptics start, so a touch that turns into
+    /// a scroll does not buzz.
+    private static var hapticsDelay: Double { 0.12 }
 
     private func finish() {
         guard !isDone, isEnabled else { return }
         isDone = true
         isHolding = false
+        pressStart = nil
         hapticsTask?.cancel()
         hapticsTask = nil
         if style.hapticsEnabled {
@@ -139,10 +170,11 @@ public struct AuroraHoldButton<Label: View>: View {
     /// so the hold is felt building up. Ends when the task is cancelled.
     @MainActor
     private static func playRisingHaptics(duration: Double) async {
-        let generator = UIImpactFeedbackGenerator(style: .rigid)
-        generator.prepare()
         let clock = ContinuousClock()
         let start = clock.now
+        guard (try? await Task.sleep(for: .seconds(hapticsDelay))) != nil else { return }
+        let generator = UIImpactFeedbackGenerator(style: .rigid)
+        generator.prepare()
 
         while !Task.isCancelled {
             let elapsed = start.duration(to: clock.now).components

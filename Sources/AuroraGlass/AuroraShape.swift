@@ -28,7 +28,9 @@ nonisolated public struct AuroraShape: InsettableShape, Sendable, Hashable {
     /// A capsule: fully rounded ends. The default.
     public static let capsule = AuroraShape(kind: .capsule)
 
-    /// A circle, for round icon buttons.
+    /// A circle, for round icon buttons. Pair it with a label style that
+    /// does not fill the width (`AuroraLabelStyle(horizontalPadding: 0,
+    /// fillsWidth: false)`) and a square frame, so the circle fits the label.
     public static let circle = AuroraShape(kind: .circle)
 
     /// A rectangle with continuous rounded corners.

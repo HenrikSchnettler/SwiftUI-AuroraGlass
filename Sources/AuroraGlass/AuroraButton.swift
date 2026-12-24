@@ -107,6 +107,7 @@ private struct AuroraButtonStyleBody: View {
 
     @Environment(\.auroraGlassStyle) private var style
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
     var body: some View {
         configuration.label
@@ -115,8 +116,11 @@ private struct AuroraButtonStyleBody: View {
                 isHolding: configuration.isPressed,
                 holdDuration: style.resolvedPressGatherDuration
             )
-            .scaleEffect(configuration.isPressed ? style.pressedScale : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? style.resolvedPressedScale : 1)
+            .animation(
+                systemReduceMotion || style.forcesReducedMotion ? nil : .spring(response: 0.25, dampingFraction: 0.7),
+                value: configuration.isPressed
+            )
             .opacity(isEnabled ? 1 : 0.45)
             .animation(.easeInOut(duration: 0.25), value: isEnabled)
     }
