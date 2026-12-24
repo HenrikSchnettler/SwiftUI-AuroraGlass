@@ -43,8 +43,9 @@ public struct AuroraGlassStyle: Sendable, Hashable {
     public var label: AuroraLabelStyle
     /// Share of the shape's width the label covers, centred (0 to 1). In
     /// light mode the dark ``AuroraPalette/upper`` and
-    /// ``AuroraPalette/lower`` curtains keep clear of this span, so a long
-    /// label stays readable to its first and last letter. Default: 0.5.
+    /// ``AuroraPalette/lower`` curtains keep clear of this span; in dark
+    /// mode all curtains stay calm across it. So a long label stays
+    /// readable to its first and last letter. Default: 0.5.
     public var labelSpan: Double
     /// How far a button gives way while pressed or held (0.5 … 1.1).
     /// Default: 0.97.

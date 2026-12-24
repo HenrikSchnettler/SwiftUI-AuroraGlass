@@ -47,7 +47,8 @@ extension View {
     /// - Reduce Transparency or Increase Contrast give an opaque variant: no
     ///   glass, the dark ground solid, the aurora quieter, a clearer rim.
     /// - Reduce Motion shows a balanced still picture; progress still reads
-    ///   from strength, glow, rim and halo, and the clock rests.
+    ///   from strength (in dark mode the deepening ground and dimming
+    ///   curtains), glow, rim and halo, and the clock rests.
     ///
     /// - Parameters:
     ///   - isHolding: whether a finger is on the view right now. While true,

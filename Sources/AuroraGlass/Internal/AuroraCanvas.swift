@@ -59,7 +59,7 @@ struct AuroraCanvas: View {
             : 2 * .pi * time.truncatingRemainder(dividingBy: period) / period
         // Held, the curtains calm, their hems meet in the middle and their
         // light gathers there. Not with Reduce Motion: there a hold reads
-        // from strength and glow alone.
+        // from strength (in dark mode: dimming), ground and glow alone.
         let gather = isStill ? 0 : progress
         let strength = Double(look.veil + look.veilHeld * progress)
 
@@ -252,9 +252,10 @@ struct AuroraCurtain: Sendable {
             // At rest the light is calmer behind the label (the middle) and
             // fuller towards the ends, so the label stays readable while the
             // aurora shows around it. Held, that gives way to the gathering,
-            // unless the look keeps the middle calm (the dark curtains under
-            // the dark ink of light mode); those calm a little and keep to
-            // the ends.
+            // fully or in part (dark mode keeps some calm under the light
+            // ink), unless the look keeps the middle calm (the dark curtains
+            // under the dark ink of light mode); those calm a little and
+            // keep to the ends.
             let middleCalm = tuning.middleCalm + (tuning.middleCalmHeld - tuning.middleCalm) * gather
             let offCentre = max(abs(u - 0.5) - tuning.middlePlateau, 0)
             let calm = 1 - middleCalm * exp(-pow(offCentre / tuning.middleWidth, 2))

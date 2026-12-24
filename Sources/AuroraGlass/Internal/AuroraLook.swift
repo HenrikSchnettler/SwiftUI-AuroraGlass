@@ -36,9 +36,9 @@ struct AuroraCurtainTuning: Sendable {
 }
 
 /// The strengths of the aurora in one appearance, with the colours already
-/// picked from the palette. Held, the curtains barely grow, because the
-/// gathered light and glow already change the middle; the hold reads from
-/// gathering, rim, halo and saturation.
+/// picked from the palette. Held, the curtains barely grow (in dark mode
+/// they dim), because the gathered light and glow already change the
+/// middle; the hold reads from gathering, rim, halo and saturation.
 struct AuroraLook: Sendable {
     /// The three curtain colours, in the order of `AuroraCurtain.all`
     /// (upper, lower, glow).
@@ -54,7 +54,8 @@ struct AuroraLook: Sendable {
     var baseColor: Color
     var base: CGFloat
     var baseHeld: CGFloat
-    /// Veil opacity at rest and the extra at full hold.
+    /// Veil opacity at rest and the extra at full hold (negative: the
+    /// veil dims while held).
     var veil: CGFloat
     var veilHeld: CGFloat
     /// Per curtain, in the order of `curtainColors`.
@@ -88,7 +89,8 @@ struct AuroraLook: Sendable {
 
     /// - Parameters:
     ///   - labelSpan: share of the width the label covers; widens the calm
-    ///     middle of the dark curtains in light mode.
+    ///     middle (the dark curtains in light mode, all curtains in dark
+    ///     mode).
     ///   - intensity: 0 … 2, scales the curtains and the glow. Each look
     ///     has its own strengths, so 1 reads equally lively in light and
     ///     dark mode; in dark mode the light rises more gently above 1.
@@ -127,16 +129,20 @@ struct AuroraLook: Sendable {
         if colorScheme == .dark {
             // Clear glass over the aurora on the deep ground, as lively at
             // intensity 1 as light mode: on a dark screen the curtains need
-            // more light of their own, so they are fuller (body, zone floor,
+            // more light of their own, so they are fuller (zone floor,
             // shallower rays) and their hems brighter, but much calmer
-            // behind the label. Held, the ground deepens, the curtains do
-            // not grow and the middle stays fairly calm while they gather,
-            // so light ink stays readable right before the end. Above
-            // intensity 1 the light rises at less than half the rate, so 2
-            // is clearly stronger without washing out the middle.
+            // behind the label (out to `labelSpan / 2 - 0.18` fully calm,
+            // as in light mode). Body is set so the curtains just stay
+            // below the canvas caps at intensity 1: they still breathe and
+            // 2 still adds light. Held, the light clearly gathers in the
+            // middle while the ends fade, the ground deepens and the veil
+            // dims by 45 %, so light ink stays readable right before the
+            // end. Above intensity 1 the light rises at less than a third
+            // of the rate, so 2 is stronger without washing out the middle.
             let rising = min(strength, 1)
             let beyond = max(strength - 1, 0)
-            let curtain = AuroraCurtainTuning(body: 1.3, hem: 0.9, middleCalm: 0.85, middleCalmHeld: 0.7, middleWidth: 0.28, zoneFloor: 0.35, rayDepth: 0.55)
+            let veil = 0.44 * rising + 0.12 * beyond
+            let plateau = max(labelSpan / 2 - 0.18, 0)
             return AuroraLook(
                 curtainColors: curtainColors,
                 glowColor: palette.glow,
@@ -144,20 +150,20 @@ struct AuroraLook: Sendable {
                 rimColors: rimColors,
                 baseColor: palette.dark.ground,
                 base: 0.05, baseHeld: 0.70,
-                veil: 0.44 * rising + 0.18 * beyond, veilHeld: 0,
+                veil: veil, veilHeld: -0.45 * veil,
                 curtains: [
                     // Upper
-                    curtain,
-                    // Lower
-                    curtain,
-                    // Glow: a little less body, a brighter hem, and it
-                    // gathers a little more than the other two.
-                    AuroraCurtainTuning(body: 1.1, hem: 1.0, middleCalm: 0.8, middleCalmHeld: 0.55, middleWidth: 0.28, zoneFloor: 0.35, rayDepth: 0.55),
+                    AuroraCurtainTuning(body: 1.1, hem: 0.85, middleCalm: 0.85, middleCalmHeld: 0.4, middleWidth: 0.26, middlePlateau: plateau, zoneFloor: 0.5, rayDepth: 0.4),
+                    // Lower: the strongest curtain, so a little less body
+                    AuroraCurtainTuning(body: 0.9, hem: 0.85, middleCalm: 0.85, middleCalmHeld: 0.4, middleWidth: 0.26, middlePlateau: plateau, zoneFloor: 0.5, rayDepth: 0.4),
+                    // Glow: the faintest curtain, so more body, a brighter
+                    // hem, and it gathers a little more than the other two.
+                    AuroraCurtainTuning(body: 1.3, hem: 1.0, middleCalm: 0.8, middleCalmHeld: 0.25, middleWidth: 0.26, middlePlateau: plateau, zoneFloor: 0.5, rayDepth: 0.4),
                 ],
                 glow: 0.06 * rising + 0.02 * beyond,
                 hasGlass: true,
                 rim: 0.3, rimHeld: 0.3,
-                saturation: 0.95,
+                saturation: 0.9,
                 shadeColor: palette.dark.ground,
                 ink: palette.dark.ink,
                 inkShadow: palette.dark.ground.opacity(0.35)
