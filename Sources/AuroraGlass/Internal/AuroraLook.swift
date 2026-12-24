@@ -89,7 +89,9 @@ struct AuroraLook: Sendable {
     /// - Parameters:
     ///   - labelSpan: share of the width the label covers; widens the calm
     ///     middle of the dark curtains in light mode.
-    ///   - intensity: 0 … 2, scales the curtains and the glow.
+    ///   - intensity: 0 … 2, scales the curtains and the glow. Each look
+    ///     has its own strengths, so 1 reads equally lively in light and
+    ///     dark mode; in dark mode the light rises more gently above 1.
     static func resolve(
         palette: AuroraPalette,
         colorScheme: ColorScheme,
@@ -123,9 +125,18 @@ struct AuroraLook: Sendable {
             )
         }
         if colorScheme == .dark {
-            // Clear glass over the aurora on the deep ground; held, the
-            // ground deepens and the curtains grow less, so light ink stays
-            // readable right before the end.
+            // Clear glass over the aurora on the deep ground, as lively at
+            // intensity 1 as light mode: on a dark screen the curtains need
+            // more light of their own, so they are fuller (body, zone floor,
+            // shallower rays) and their hems brighter, but much calmer
+            // behind the label. Held, the ground deepens, the curtains do
+            // not grow and the middle stays fairly calm while they gather,
+            // so light ink stays readable right before the end. Above
+            // intensity 1 the light rises at less than half the rate, so 2
+            // is clearly stronger without washing out the middle.
+            let rising = min(strength, 1)
+            let beyond = max(strength - 1, 0)
+            let curtain = AuroraCurtainTuning(body: 1.3, hem: 0.9, middleCalm: 0.85, middleCalmHeld: 0.7, middleWidth: 0.28, zoneFloor: 0.35, rayDepth: 0.55)
             return AuroraLook(
                 curtainColors: curtainColors,
                 glowColor: palette.glow,
@@ -133,11 +144,20 @@ struct AuroraLook: Sendable {
                 rimColors: rimColors,
                 baseColor: palette.dark.ground,
                 base: 0.05, baseHeld: 0.70,
-                veil: 0.32 * strength, veilHeld: 0.04 * strength,
-                curtains: .uniform(hem: 0.6),
-                glow: 0.06 * strength,
+                veil: 0.44 * rising + 0.18 * beyond, veilHeld: 0,
+                curtains: [
+                    // Upper
+                    curtain,
+                    // Lower
+                    curtain,
+                    // Glow: a little less body, a brighter hem, and it
+                    // gathers a little more than the other two.
+                    AuroraCurtainTuning(body: 1.1, hem: 1.0, middleCalm: 0.8, middleCalmHeld: 0.55, middleWidth: 0.28, zoneFloor: 0.35, rayDepth: 0.55),
+                ],
+                glow: 0.06 * rising + 0.02 * beyond,
                 hasGlass: true,
-                rim: 0.22, rimHeld: 0.33,
+                rim: 0.3, rimHeld: 0.3,
+                saturation: 0.95,
                 shadeColor: palette.dark.ground,
                 ink: palette.dark.ink,
                 inkShadow: palette.dark.ground.opacity(0.35)
@@ -183,7 +203,7 @@ struct AuroraLook: Sendable {
 }
 
 private extension Array where Element == AuroraCurtainTuning {
-    /// The same tuning for all three curtains (dark mode, opaque variant).
+    /// The same tuning for all three curtains (opaque variant).
     static func uniform(hem: Double) -> [AuroraCurtainTuning] {
         Array(repeating: AuroraCurtainTuning(hem: hem), count: 3)
     }

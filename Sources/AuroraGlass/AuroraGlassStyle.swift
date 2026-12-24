@@ -31,6 +31,9 @@ public struct AuroraGlassStyle: Sendable, Hashable {
     /// fully; a quick tap shows a fraction of it. Default: 0.5.
     public var pressGatherDuration: Double
     /// How strong the aurora is, from 0 (only glass) to 2. Default: 1.
+    /// Light and dark mode have their own strengths, so 1 looks equally
+    /// lively in both; above 1, dark mode rises more gently, so the
+    /// middle behind light ink stays readable.
     public var intensity: Double
     /// Seconds of one seamless loop of the curtains' motion; smaller is
     /// faster. Default: 14.

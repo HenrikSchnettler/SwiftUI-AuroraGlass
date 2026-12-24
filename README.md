@@ -131,7 +131,7 @@ AuroraButton("Continue") { }
 | `shape` | `AuroraShape` | `.capsule` | Glass outline, clip and hit area: `.capsule`, `.circle`, `.roundedRectangle(cornerRadius:)`. |
 | `holdDuration` | `Double` | `1.8` | Seconds an `AuroraHoldButton` must be held. Can be overridden per button (`duration:`). |
 | `pressGatherDuration` | `Double` | `0.5` | Seconds a press on `AuroraButton` would take to gather the light fully. |
-| `intensity` | `Double` | `1` | Strength of the aurora, `0` (only glass) to `2`. |
+| `intensity` | `Double` | `1` | Strength of the aurora, `0` (only glass) to `2`. Calibrated per appearance, so `1` looks equally lively in light and dark mode; above `1`, dark mode rises more gently to keep the label readable. |
 | `loopDuration` | `Double` | `14` | Seconds of one seamless loop of the motion; smaller is faster. |
 | `label` | `AuroraLabelStyle` | `.standard` | Title font (`.headline`), symbol font, symbol placement (trailing), spacing (10), padding (22), min height (56), full width. |
 | `labelSpan` | `Double` | `0.5` | Share of the width the label covers; in light mode the dark curtains keep clear of it. |
@@ -161,7 +161,7 @@ For light mode, `upper` and `lower` work best as deep, saturated colours and `gl
 ## Light and dark
 
 - **Light mode:** the aurora lies on a pane of light glass tinted with the ground colour. The dark curtains carry colour at the ends and keep the middle free for dark ink; a white top edge, a faint bottom shade and a soft shadow make the glass an object on a light screen.
-- **Dark mode:** the aurora glows behind clear glass on a deep ground with light ink. While held, the ground darkens so the label keeps its contrast right up to the end.
+- **Dark mode:** the aurora glows behind clear glass on a deep ground with light ink, with its own, stronger curtains so it looks as lively as light mode at the same `intensity`. The light stays calm in the middle behind the label, and while held the ground darkens, so the label keeps its contrast right up to the end.
 
 ## Accessibility
 
