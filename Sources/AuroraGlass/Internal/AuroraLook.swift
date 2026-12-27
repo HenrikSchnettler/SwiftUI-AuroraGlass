@@ -28,6 +28,11 @@ struct AuroraCurtainTuning: Sendable {
     /// Whether the curtain's light gathers in the middle while held. When
     /// false it calms and keeps to the ends.
     var gathers = true
+    /// When it gathers: how much light stays at the ends at full hold, and
+    /// the half-width of the middle it gathers into, as a fraction of the
+    /// width. Less and narrower bundle the light more tightly.
+    var gatherFloor: Double = 0.25
+    var gatherWidth: Double = 0.26
     /// The weakest point of the colour zones along the curtain, and how deep
     /// the rays cut into its light. A higher floor and shallower rays make a
     /// fuller curtain (light mode).
@@ -60,8 +65,13 @@ struct AuroraLook: Sendable {
     var veilHeld: CGFloat
     /// Per curtain, in the order of `curtainColors`.
     var curtains: [AuroraCurtainTuning]
-    /// The gathered glow in the middle at full hold.
+    /// The gathered glow in the middle at full hold, and how far it grows
+    /// with the hold: its radius across (a fraction of the width, on top
+    /// of 0.1) and its radius upwards (a fraction of the height, on top
+    /// of 0.45).
     var glow: CGFloat
+    var glowSpreadX: CGFloat = 0.32
+    var glowSpreadY: CGFloat = 0.45
     /// Whether there is glass over the aurora, and its tint.
     var hasGlass: Bool
     var glassTint: Color?
@@ -134,11 +144,15 @@ struct AuroraLook: Sendable {
             // behind the label (out to `labelSpan / 2 - 0.18` fully calm,
             // as in light mode). Body is set so the curtains just stay
             // below the canvas caps at intensity 1: they still breathe and
-            // 2 still adds light. Held, the light clearly gathers in the
-            // middle while the ends fade, the ground deepens and the veil
-            // dims by 45 %, so light ink stays readable right before the
-            // end. Above intensity 1 the light rises at less than a third
-            // of the rate, so 2 is stronger without washing out the middle.
+            // 2 still adds light. Held, the light bundles in the middle
+            // into one clear spot: the curtains gather tightly (narrow,
+            // little left at the ends) but keep some calm behind the label,
+            // and the gathered glow is a strong, narrow, round light.
+            // Meanwhile the ends fade, the ground deepens and the veil
+            // dims by 60 %, so light ink stays readable right to the end.
+            // Above intensity 1 the curtains rise at less than a third of
+            // the rate and the glow not at all, so 2 is stronger without
+            // washing out the middle.
             let rising = min(strength, 1)
             let beyond = max(strength - 1, 0)
             let veil = 0.44 * rising + 0.12 * beyond
@@ -150,17 +164,21 @@ struct AuroraLook: Sendable {
                 rimColors: rimColors,
                 baseColor: palette.dark.ground,
                 base: 0.05, baseHeld: 0.70,
-                veil: veil, veilHeld: -0.45 * veil,
+                veil: veil, veilHeld: -0.6 * veil,
                 curtains: [
                     // Upper
-                    AuroraCurtainTuning(body: 1.1, hem: 0.85, middleCalm: 0.85, middleCalmHeld: 0.4, middleWidth: 0.26, middlePlateau: plateau, zoneFloor: 0.5, rayDepth: 0.4),
+                    AuroraCurtainTuning(body: 1.1, hem: 0.85, middleCalm: 0.85, middleCalmHeld: 0.6, middleWidth: 0.26, middlePlateau: plateau, gatherFloor: 0.1, gatherWidth: 0.2, zoneFloor: 0.5, rayDepth: 0.4),
                     // Lower: the strongest curtain, so a little less body
-                    AuroraCurtainTuning(body: 0.9, hem: 0.85, middleCalm: 0.85, middleCalmHeld: 0.4, middleWidth: 0.26, middlePlateau: plateau, zoneFloor: 0.5, rayDepth: 0.4),
+                    AuroraCurtainTuning(body: 0.9, hem: 0.85, middleCalm: 0.85, middleCalmHeld: 0.6, middleWidth: 0.26, middlePlateau: plateau, gatherFloor: 0.1, gatherWidth: 0.2, zoneFloor: 0.5, rayDepth: 0.4),
                     // Glow: the faintest curtain, so more body, a brighter
-                    // hem, and it gathers a little more than the other two.
-                    AuroraCurtainTuning(body: 1.3, hem: 1.0, middleCalm: 0.8, middleCalmHeld: 0.25, middleWidth: 0.26, middlePlateau: plateau, zoneFloor: 0.5, rayDepth: 0.4),
+                    // hem, and while held it keeps less calm behind the
+                    // label than the other two, so it fills the spot.
+                    AuroraCurtainTuning(body: 1.3, hem: 1.0, middleCalm: 0.8, middleCalmHeld: 0.45, middleWidth: 0.26, middlePlateau: plateau, gatherFloor: 0.1, gatherWidth: 0.2, zoneFloor: 0.5, rayDepth: 0.4),
                 ],
-                glow: 0.06 * rising + 0.02 * beyond,
+                // A strong, narrow, round spot; it does not grow above
+                // intensity 1, so 2 only adds the curtains' light.
+                glow: 0.4 * rising,
+                glowSpreadX: 0.08, glowSpreadY: 0.15,
                 hasGlass: true,
                 rim: 0.3, rimHeld: 0.3,
                 saturation: 0.9,

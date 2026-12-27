@@ -161,7 +161,7 @@ For light mode, `upper` and `lower` work best as deep, saturated colours and `gl
 ## Light and dark
 
 - **Light mode:** the aurora lies on a pane of light glass tinted with the ground colour. The dark curtains carry colour at the ends and keep the middle free for dark ink; a white top edge, a faint bottom shade and a soft shadow make the glass an object on a light screen.
-- **Dark mode:** the aurora glows behind clear glass on a deep ground with light ink, with its own, stronger curtains so it looks as lively as light mode at the same `intensity`. The light stays calm in the middle behind the label (across `labelSpan`). While held it gathers in the middle as the ends fade, and the ground darkens and the curtains dim a little, so the label keeps its contrast right up to the end.
+- **Dark mode:** the aurora glows behind clear glass on a deep ground with light ink, with its own, stronger curtains so it looks as lively as light mode at the same `intensity`. The light stays calm in the middle behind the label (across `labelSpan`). While held it bundles into one clear spot of light in the middle as the ends fade, and the ground darkens and the curtains dim, so the label keeps its contrast right up to the end.
 
 ## Accessibility
 
@@ -182,7 +182,7 @@ Accessibility is built in, not bolted on:
 
 ## Demo app
 
-`Examples/AuroraGlassDemo/AuroraGlassDemo.xcodeproj` references the package by path. It shows the tap button, the hold button (with confirm and cancel counters), the modifier on a custom view with a progress slider, a palette picker, a light/dark switch and simulated accessibility settings.
+`Examples/AuroraGlassDemo/AuroraGlassDemo.xcodeproj` references the package by path. It shows the tap button, the hold button (with confirm and cancel counters), the modifier on a custom view with a progress slider, a palette picker, an intensity switch (1 or 2), a light/dark switch and simulated accessibility settings.
 
 ## License
 

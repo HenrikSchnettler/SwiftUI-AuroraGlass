@@ -52,8 +52,8 @@ extension View {
     ///
     /// - Parameters:
     ///   - isHolding: whether a finger is on the view right now. While true,
-    ///     the curtains calm and gather in the middle and a soft glow and
-    ///     halo build up over `holdDuration`. When it turns false before
+    ///     the curtains calm and gather in the middle and a glow (in dark
+    ///     mode one clear spot) and halo build up over `holdDuration`. When it turns false before
     ///     that, the light springs back to rest.
     ///   - progress: drives the gathering directly instead (0 … 1), for
     ///     example from a download or your own gesture. When set,

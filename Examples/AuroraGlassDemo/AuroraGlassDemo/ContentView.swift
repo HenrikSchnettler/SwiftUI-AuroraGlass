@@ -4,8 +4,8 @@
 //
 //  One screen that shows every part of AuroraGlass: the tap button, the
 //  hold button (completion and cancel), the modifier on a custom view with
-//  a progress slider, palettes, light and dark, and the accessibility
-//  variants.
+//  a progress slider, palettes, intensity 1 and 2, light and dark, and the
+//  accessibility variants.
 //
 
 import AuroraGlass
@@ -14,6 +14,7 @@ import SwiftUI
 struct ContentView: View {
     @State private var appearance: AppearanceChoice = .system
     @State private var palette: PaletteChoice = .aurora
+    @State private var intensity: IntensityChoice = .standard
     @State private var hapticsEnabled = true
     @State private var simulatesReduceMotion = false
     @State private var simulatesOpaque = false
@@ -29,6 +30,7 @@ struct ContentView: View {
     private var style: AuroraGlassStyle {
         AuroraGlassStyle(
             palette: palette.palette,
+            intensity: intensity.value,
             hapticsEnabled: hapticsEnabled,
             forcesReducedMotion: simulatesReduceMotion,
             forcesOpaque: simulatesOpaque
@@ -69,6 +71,13 @@ struct ContentView: View {
 
             Picker("Palette", selection: $palette) {
                 ForEach(PaletteChoice.allCases) { choice in
+                    Text(choice.rawValue).tag(choice)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            Picker("Intensity", selection: $intensity) {
+                ForEach(IntensityChoice.allCases) { choice in
                     Text(choice.rawValue).tag(choice)
                 }
             }
@@ -205,6 +214,20 @@ private enum PaletteChoice: String, CaseIterable, Identifiable {
         case .solar: .solar
         // Any three colours make a palette; ground and ink get defaults.
         case .custom: AuroraPalette(upper: .indigo, lower: .orange, glow: .yellow)
+        }
+    }
+}
+
+private enum IntensityChoice: String, CaseIterable, Identifiable {
+    case standard = "Intensity 1"
+    case strong = "Intensity 2"
+
+    var id: Self { self }
+
+    var value: Double {
+        switch self {
+        case .standard: 1
+        case .strong: 2
         }
     }
 }

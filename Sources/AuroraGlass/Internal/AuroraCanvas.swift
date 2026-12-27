@@ -79,14 +79,16 @@ struct AuroraCanvas: View {
             }
         }
 
-        // The gathered light: a soft glow in the middle that grows with the
-        // hold, so progress reads without a fill. Normal blending, so it
-        // never brightens the label's ground towards white.
+        // The gathered light: a glow in the middle that grows with the hold,
+        // so progress reads without a fill; soft and wide in light mode, a
+        // strong, narrow spot in dark mode (`glow`, `glowSpreadX/Y`).
+        // Normal blending, so it never brightens the label's ground
+        // towards white.
         Self.blob(
             in: &context,
             center: CGPoint(x: size.width / 2, y: size.height / 2),
-            radiusX: size.width * (0.1 + 0.32 * progress),
-            radiusY: size.height * (0.45 + 0.45 * progress),
+            radiusX: size.width * (0.1 + look.glowSpreadX * progress),
+            radiusY: size.height * (0.45 + look.glowSpreadY * progress),
             color: look.glowColor,
             opacity: look.glow * progress
         )
@@ -248,7 +250,7 @@ struct AuroraCurtain: Sendable {
         Gradient(stops: (0...Self.maskStops).map { index in
             let u = Double(index) / Double(Self.maskStops)
             let zone = tuning.zoneFloor + (1 - tuning.zoneFloor) * (0.5 + 0.5 * sin(2 * .pi * 0.6 * u + shifts.2) * cos(phase + swings.0))
-            let centre = exp(-pow((u - 0.5) / 0.26, 2))
+            let centre = exp(-pow((u - 0.5) / tuning.gatherWidth, 2))
             // At rest the light is calmer behind the label (the middle) and
             // fuller towards the ends, so the label stays readable while the
             // aurora shows around it. Held, that gives way to the gathering,
@@ -260,7 +262,7 @@ struct AuroraCurtain: Sendable {
             let offCentre = max(abs(u - 0.5) - tuning.middlePlateau, 0)
             let calm = 1 - middleCalm * exp(-pow(offCentre / tuning.middleWidth, 2))
             let gathering = tuning.gathers
-                ? 1 - 0.75 * gather + 0.75 * gather * centre
+                ? 1 - (1 - tuning.gatherFloor) * gather * (1 - centre)
                 : 1 - 0.3 * gather
             var amount = zone * calm * gathering
             if rays {
