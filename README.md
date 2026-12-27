@@ -10,12 +10,17 @@ It comes as two ready-made buttons and one modifier:
 - **`AuroraHoldButton`** – press and hold to confirm, with rising haptics, cancel on release and direct VoiceOver activation.
 - **`.auroraGlass(...)`** – the effect on any view of yours, driven by a hold or by your own `progress`.
 
-<!-- TODO: replace with a recorded GIF/video of the demo app (light and dark, tap, hold, cancel). -->
-> 📽️ **Demo GIF coming soon.** Until then, run the demo app in `Examples/AuroraGlassDemo`.
+<p align="center">
+  <img src="docs/media/demo.gif" width="600" alt="The demo app in light mode (a tap, a hold to confirmation, a hold let go early) and in dark mode (a hold whose light bundles in the middle)">
+</p>
 
 | Light | Dark |
 | --- | --- |
-| *(screenshot placeholder)* | *(screenshot placeholder)* |
+| <img src="docs/media/light.png" width="400" alt="Tap and hold buttons with the default aurora palette in light mode"> | <img src="docs/media/dark.png" width="400" alt="Tap and hold buttons with the default aurora palette in dark mode"> |
+| **`.solar`, light** | **`.glacier`, dark (`intensity: 2`)** |
+| <img src="docs/media/palette-solar-light.png" width="400" alt="Tap and hold buttons with the solar palette in light mode"> | <img src="docs/media/palette-glacier-dark.png" width="400" alt="Tap and hold buttons with the glacier palette in dark mode at intensity 2"> |
+
+Recorded on an iPhone with the demo app in `Examples/AuroraGlassDemo`.
 
 ## Requirements
 
@@ -26,13 +31,19 @@ It comes as two ready-made buttons and one modifier:
 
 ### Swift Package Manager
 
-In Xcode: **File › Add Package Dependencies…** and enter the repository URL.
+In Xcode: **File › Add Package Dependencies…** and enter the repository URL:
+
+```
+https://github.com/HenrikSchnettler/SwiftUI-AuroraGlass
+```
+
+There is no tagged release yet, so choose the `main` branch as the dependency rule.
 
 Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/<owner>/SwiftUI-AuroraGlass.git", from: "1.0.0"),
+    .package(url: "https://github.com/HenrikSchnettler/SwiftUI-AuroraGlass.git", branch: "main"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
