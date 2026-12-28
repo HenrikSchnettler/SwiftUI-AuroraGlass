@@ -37,13 +37,13 @@ In Xcode: **File › Add Package Dependencies…** and enter the repository URL:
 https://github.com/HenrikSchnettler/SwiftUI-AuroraGlass
 ```
 
-There is no tagged release yet, so choose the `main` branch as the dependency rule.
+Add the package in Xcode with the version rule **Up to Next Major** from `0.1.0`.
 
 Or in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/HenrikSchnettler/SwiftUI-AuroraGlass.git", branch: "main"),
+    .package(url: "https://github.com/HenrikSchnettler/SwiftUI-AuroraGlass.git", from: "0.1.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
