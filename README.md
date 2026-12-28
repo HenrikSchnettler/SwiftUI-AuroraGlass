@@ -148,6 +148,7 @@ AuroraButton("Continue") { }
 | `labelSpan` | `Double` | `0.5` | Share of the width the label covers; in light mode the dark curtains keep clear of it, in dark mode all curtains stay calm across it. |
 | `pressedScale` | `CGFloat` | `0.97` | How far a button gives way while pressed or held. |
 | `hapticsEnabled` | `Bool` | `true` | Rising haptics while holding and a success tap on completion. |
+| `darkLook` | `AuroraDarkLook` | `.gathered` | Dark-mode calibration: `.gathered` (below) or `.classic`, an earlier, more restrained look. |
 | `forcesReducedMotion` | `Bool` | `false` | Always show the Reduce Motion still picture (e.g. for previews). |
 | `forcesOpaque` | `Bool` | `false` | Always show the opaque Reduce Transparency variant. |
 
@@ -173,6 +174,14 @@ For light mode, `upper` and `lower` work best as deep, saturated colours and `gl
 
 - **Light mode:** the aurora lies on a pane of light glass tinted with the ground colour. The dark curtains carry colour at the ends and keep the middle free for dark ink; a white top edge, a faint bottom shade and a soft shadow make the glass an object on a light screen.
 - **Dark mode:** the aurora glows behind clear glass on a deep ground with light ink, with its own, stronger curtains so it looks as lively as light mode at the same `intensity`. The light stays calm in the middle behind the label (across `labelSpan`). While held it bundles into one clear spot of light in the middle as the ends fade, and the ground darkens and the curtains dim, so the label keeps its contrast right up to the end.
+
+### Classic dark look
+
+`darkLook: .classic` keeps dark mode closer to the glass: quieter curtains with the same calm middle for every label (`labelSpan` has no effect), a veil that grows slightly while held, a deepening ground, a faint, wide glow and a subtler rim. `intensity` scales veil and glow linearly. Light mode and the opaque variant are the same in both looks.
+
+```swift
+.auroraGlassStyle(AuroraGlassStyle(darkLook: .classic))
+```
 
 ## Accessibility
 

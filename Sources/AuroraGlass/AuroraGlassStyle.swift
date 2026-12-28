@@ -53,6 +53,9 @@ public struct AuroraGlassStyle: Sendable, Hashable {
     /// Whether ``AuroraHoldButton`` plays its rising haptics and the
     /// success tap. Default: `true`.
     public var hapticsEnabled: Bool
+    /// How dark mode calibrates the aurora. Light mode and the opaque
+    /// variant are not affected. Default: ``AuroraDarkLook/gathered``.
+    public var darkLook: AuroraDarkLook
     /// Shows the still picture of Reduce Motion even when the system setting
     /// is off, for example to preview it. Default: `false`.
     public var forcesReducedMotion: Bool
@@ -72,6 +75,7 @@ public struct AuroraGlassStyle: Sendable, Hashable {
         labelSpan: Double = 0.5,
         pressedScale: CGFloat = 0.97,
         hapticsEnabled: Bool = true,
+        darkLook: AuroraDarkLook = .gathered,
         forcesReducedMotion: Bool = false,
         forcesOpaque: Bool = false
     ) {
@@ -85,6 +89,7 @@ public struct AuroraGlassStyle: Sendable, Hashable {
         self.labelSpan = labelSpan
         self.pressedScale = pressedScale
         self.hapticsEnabled = hapticsEnabled
+        self.darkLook = darkLook
         self.forcesReducedMotion = forcesReducedMotion
         self.forcesOpaque = forcesOpaque
     }
@@ -104,6 +109,19 @@ public struct AuroraGlassStyle: Sendable, Hashable {
     static func positive(_ value: Double, fallback: Double, minimum: Double = 0.05) -> Double {
         value.isFinite && value > 0 ? max(value, minimum) : fallback
     }
+}
+
+/// How the aurora looks in dark mode.
+public enum AuroraDarkLook: Sendable, Hashable {
+    /// Full curtains that stay calm behind the label (``AuroraGlassStyle/labelSpan``)
+    /// and, while held, dim around one clear, strong spot of light in the
+    /// middle. As lively as light mode at intensity 1. The default.
+    case gathered
+    /// The earlier, more restrained calibration: quieter curtains with the
+    /// same calm middle for every label, slightly stronger while held,
+    /// a faint wide glow and a subtler rim. ``AuroraGlassStyle/labelSpan``
+    /// has no effect in this look.
+    case classic
 }
 
 /// Where the symbol sits next to the title.

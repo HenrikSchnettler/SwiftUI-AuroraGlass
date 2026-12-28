@@ -122,7 +122,8 @@ struct AuroraGlassModifier: ViewModifier {
             colorScheme: colorScheme,
             isOpaque: reduceTransparency || contrast == .increased || style.forcesOpaque,
             labelSpan: style.resolvedLabelSpan,
-            intensity: style.resolvedIntensity
+            intensity: style.resolvedIntensity,
+            darkLook: style.darkLook
         )
     }
 
